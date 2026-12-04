@@ -4,7 +4,7 @@ Donate link: https://www.wpadcenter.com/
 Tags: adsense, ad rotator, ad manager, ad inserter, ads, advertising, banners, banner ads, adverts, ads block, ads widget, ads shortcode, amazon, ads manager plugin, dfp, ads manager, amp, adblock, header code, in-feed ads, sticky fixed widgets, affiliate, pop-up ads
 Requires at least: 5.0+
 Requires PHP: 5.6
-Tested up to: 6.8.1
+Tested up to: 7.1.5
 Stable tag: 2.6.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -336,7 +336,7 @@ No, we do not use any cookies to load into your code. This helps us keep the plu
 == Changelog ==
 
 = 2.6.2 =
-* Removed: Legacy Google AdSense API integration
+* Removed: Google AdSense API integration
 
 = 2.6.1 =
 * Fix: Minor Bug Fixes
