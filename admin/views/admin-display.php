@@ -10,10 +10,6 @@
  */
 
 $the_options = Wpadcenter::wpadcenter_get_settings();
-$data_obj    = \Wpeka\Adcenter\Wpadcenter_Adsense::get_instance();
-$data        = $data_obj->get_saved_accounts();
-$nonce       = wp_create_nonce( 'wpeka-google-adsense' );
-$auth_url    = \Wpeka\Adcenter\Wpadcenter_Google_Api::get_auth_url();
 
 ?>
 <style>
@@ -146,41 +142,6 @@ $auth_url    = \Wpeka\Adcenter\Wpadcenter_Google_Api::get_auth_url();
 			<?php do_action( 'wp_adcenter_after_general_settings' ); ?>
 		</c-tab>
 		<?php do_action( 'wp_adcenter_before_scripts_tab' ); ?>
-		<?php do_action( 'wp_adcenter_before_integrations_tab' ); ?>
-		<c-tab title="<?php esc_attr_e( 'Integrations', 'wpadcenter' ); ?>" href="#adsense">
-		<?php do_action( 'wp_adcenter_before_integrations_settings' ); ?>
-			<c-card>
-				<c-card-header><?php esc_html_e( 'Connect to AdSense', 'wpadcenter' ); ?></c-card-header>
-				<c-card-body>
-					<?php if ( ! empty( $data['accounts'] ) && is_array( $data['accounts'] ) ) : ?>
-						<select name="gadsense_account_id">
-							<?php foreach ( $data['accounts'] as $key => $account ) { ?>
-								<option value="<?php echo esc_attr( $key ); ?>"><?php echo esc_html( $key ); ?></option>
-							<?php } ?>
-						</select>
-						<div id="gadsense_remove_authentication" style="margin-top: 1rem;">
-							<button type="button" class="button remove-gauthentication"><?php esc_html_e( 'Remove Authentication', 'wpadcenter' ); ?></button>
-							<span class="spinner"></span>
-						</div>
-
-					<?php else : ?>
-						<label for="mapi-code" class="wpadcenter-label-margin-bottom"><?php esc_html_e( 'Token', 'wpadcenter' ); ?></label>			
-						<c-input type="text" id="mapi-code" value="" placeholder="<?php esc_html_e( 'Copy and paste the token after you have clicked connect to AdSense', 'wpadcenter' ); ?>"></c-input>
-						<p class="wpadcenter-p-margin-mod"></p>
-						<div class="token-submit">
-							<button type="button" class="button init-gauthentication"><?php esc_html_e( 'Connect to AdSense', 'wpadcenter' ); ?></button>
-								<button type="button" id="mapi-confirm-code" class="button">
-									<?php esc_html_e( 'Submit Token', 'wpadcenter' ); ?>
-								</button>
-							<span class="spinner"></span>
-						</div>
-						<p class="wpadcenter-p-margin-mod"><?php esc_html_e( 'This will open another window. Please allow access to your AdSense account. Copy the text you get at the end and come back here.', 'wpadcenter' ); ?></p>
-					<?php endif; ?>
-				</c-card-body>
-			</c-card>
-			<?php do_action( 'wp_adcenter_after_integrations_settings' ); ?>
-		</c-tab>
-		<?php do_action( 'wp_adcenter_after_integrations_tab' ); ?>
 	</c-tabs>
 	<div class="adc-save">
 		<div class="adc-save-button">
@@ -190,11 +151,3 @@ $auth_url    = \Wpeka\Adcenter\Wpadcenter_Google_Api::get_auth_url();
 		</div>
 	</div>
 </div>
-
-<script type="text/javascript">
-	if ('undefined' == typeof window.AdsenseGAPI) {
-		AdsenseGAPI = {};
-	}
-	AdsenseGAPI.nonce = '<?php echo esc_html( $nonce ); ?>';
-	AdsenseGAPI.oAuth2 = '<?php echo $auth_url; // phpcs:ignore WordPress.Security.EscapeOutput ?>';
-</script>

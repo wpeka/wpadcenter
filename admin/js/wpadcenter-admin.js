@@ -37,7 +37,7 @@
 	 * practising this, we should strive to set a better example in our own work.
 	 */
 
-	/*global jQuery, ajaxurl, AdsenseGAPI, wpadcenter_render_metaboxes, _, tinymce, wp*/
+	/*global jQuery, ajaxurl, wpadcenter_render_metaboxes, _, tinymce, wp*/
 
 	$( document ).ready(
 		function() {
@@ -52,37 +52,6 @@
 					}
 				}
 			)
-			//google adsense ad selection
-			$( '#adsense-adunits button' ).click(
-				function( e ) {
-					e.preventDefault();
-					var button = $( e.target );
-
-					$.ajax(
-						{
-							url: ajaxurl,
-							type: 'POST',
-							data: {
-								action: 'adsense_load_adcode',
-								_wpnonce: AdsenseGAPI.nonce,
-								adunit: button.attr( 'data-unitid' ),
-							},
-							success: function( data ) {
-								$( '#adsense-adunits button' ).text( 'Load' );
-								button.text( 'Loaded' );
-								$( '#wpadcenter-google-adsense-code' ).text( data.message );
-								$( '#wpadcenter-google-adsense-code' ).val( data.message );
-
-								convertAdsenseToAmp();
-							},
-							error: function( request, status, error ) {
-								alert( error );
-							},
-
-						},
-					);
-				},
-			);
 			$( '.wpadcenter-additional-tags-select' ).select2();
 
 			$( '#geo_countries select.geo_countries' ).select2();
