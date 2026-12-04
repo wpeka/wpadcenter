@@ -395,8 +395,6 @@ class Wpadcenter_Admin_Test extends WP_UnitTestCase {
 	public function test_enqueue_scripts() {
 		self::$wpadcenter_admin->enqueue_scripts();
 		global $wp_scripts;
-		$all_enqueued_scripts = $wp_scripts->queue;
-		$this->assertTrue( in_array( 'wpadcenter-gapi-settings', $all_enqueued_scripts ) );
 
 		$all_registered_scripts = $wp_scripts->registered;
 		$this->assertArrayHasKey( 'wpadcenter-settings', $all_registered_scripts, 'Failed to register script: wpadcenter-settings' );
@@ -668,9 +666,6 @@ class Wpadcenter_Admin_Test extends WP_UnitTestCase {
 		self::$wpadcenter_admin->wpadcenter_ad_google_adsense( self::$first_dummy_post );
 		$output   = ob_get_clean();
 		$expected = '<textarea name="ad-google-adsense" id="wpadcenter-google-adsense-code" style="width:100%;height:200px" >' . esc_textarea( get_post_meta( self::$ad_ids[0], 'wpadcenter_ad_google_adsense', true ) ) . '</textarea>';
-		ob_start();
-		self::$wpadcenter_admin->render_adsense_selection();
-		$expected .= ob_get_clean();
 		$this->assertEquals( $expected, $output );
 	}
 

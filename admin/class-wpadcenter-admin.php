@@ -40,13 +40,6 @@ class Wpadcenter_Admin {
 	private $version;
 
 	/**
-	 * Wpadcenter_Adsense class singleton
-	 *
-	 * @var \Wpeka\Adcenter\Wpadcenter_Adsense
-	 */
-	private $adsense;
-
-	/**
 	 * Initialize the class and set its properties.
 	 *
 	 * @param string $plugin_name       The name of this plugin.
@@ -58,89 +51,6 @@ class Wpadcenter_Admin {
 
 		$this->plugin_name = $plugin_name;
 		$this->version     = $version;
-		$this->adsense     = \Wpeka\Adcenter\Wpadcenter_Adsense::get_instance();
-		$this->init_admin_hooks();
-
-	}
-
-	/**
-	 * Initialize all admin related hooks like ajax handlers
-	 */
-	private function init_admin_hooks() {
-		add_action( 'wp_ajax_adsense_load_adcode', array( $this, 'load_google_adsense_code' ), 10 );
-	}
-
-	/**
-	 * Add custom html to import from google adsense ad type
-	 */
-	public function render_adsense_selection() {
-		$data = $this->adsense->get_ad_units();
-		if ( true === $data['error'] ) {
-			$url = admin_url( 'edit.php?post_type=wpadcenter-ads&page=wpadcenter-settings#adsense' );
-			?>
-			<a href='<?php echo esc_attr( $url ); ?>'>
-				<?php esc_html_e( 'Connect to Adsense', 'wpadcenter' ); ?>
-			</a>
-			<?php
-
-			return;
-		}
-		?>
-		<?php $nonce = wp_create_nonce( 'wpeka-google-adsense' ); ?>
-		<script>
-			if ('undefined' == typeof window.AdsenseGAPI) {
-				AdsenseGAPI = {};
-			}
-			AdsenseGAPI.nonce = '<?php echo esc_html( $nonce ); ?>';
-		</script>
-		<div class="wpadcenter-adunit-list">
-			<table class="form-table">
-				<thead>
-				<th><?php esc_html_e( 'Name', 'wpadcenter' ); ?></th>
-				<th><?php esc_html_e( 'Status', 'wpadcenter' ); ?></th>
-				<th><?php esc_html_e( 'Type', 'wpadcenter' ); ?></th>
-				</thead>
-				<tbody id="adsense-adunits">
-				<?php foreach ( $data['adunits'] as $unit ) : ?>
-					<tr>
-						<td><?php echo esc_html( $unit['displayName'] ); ?></td>
-						<td><?php echo esc_html( $unit['state'] ); ?></td>
-						<td><?php echo esc_html( $unit['contentAdsSettings']['type'] ); ?></td>
-						<td>
-							<button class="button button-primary" data-unitid="<?php echo esc_attr( $unit['name'] ); ?>"
-									id="<?php echo esc_attr( $unit['reportingDimensionId'] ); ?>">
-								<?php esc_html_e( 'Load', 'wpadcenter' ); ?>
-							</button>
-						</td>
-					</tr>
-				<?php endforeach; ?>
-				</tbody>
-			</table>
-		</div>
-
-		<?php
-
-	}
-
-	/**
-	 * Fetch adcode from the api
-	 */
-	public function load_google_adsense_code() {
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_attr__( 'You do not have sufficient permission to perform this operation', 'wpadcenter' ) );
-		}
-		$nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
-		if ( ! isset( $_POST['adunit'] ) || false === wp_verify_nonce( $nonce, 'wpeka-google-adsense' ) ) {
-			wp_send_json(
-				array(
-					'error'   => true,
-					'message' => 'Invalid Nonce',
-				)
-			);
-		}
-
-		$code = $this->adsense->get_ad_code( sanitize_text_field( wp_unslash( $_POST['adunit'] ) ) );
-		wp_send_json( $code );
 
 	}
 
@@ -249,13 +159,6 @@ class Wpadcenter_Admin {
 			array( 'jquery' ),
 			$this->version,
 			false
-		);
-		wp_enqueue_script(
-			$this->plugin_name . '-gapi-settings',
-			plugin_dir_url( __FILE__ ) . 'js/wpadcenter-gapi-settings' . WPADCENTER_SCRIPT_SUFFIX . '.js',
-			array( 'jquery' ),
-			$this->version,
-			true
 		);
 		wp_register_script(
 			$this->plugin_name,
@@ -1939,7 +1842,6 @@ class Wpadcenter_Admin {
 	public function wpadcenter_ad_google_adsense( $post ) {
 		$ad_google_adsense = get_post_meta( $post->ID, 'wpadcenter_ad_google_adsense', true );
 		echo '<textarea name="ad-google-adsense" id="wpadcenter-google-adsense-code" style="width:100%;height:200px" >' . esc_textarea( $ad_google_adsense ) . '</textarea>';
-		$this->render_adsense_selection();
 	}
 
 	/**
@@ -2635,7 +2537,6 @@ class Wpadcenter_Admin {
 						array(
 							__( 'Disable tracking for Admin and other user roles.', 'wpadcenter' ),
 							__( 'ads.txt', 'wpadcenter' ),
-							__( 'Integrate AdSense Account', 'wpadcenter' ),
 						)
 					),
 				),
@@ -2685,7 +2586,6 @@ class Wpadcenter_Admin {
 					__( 'View Reports And Statistics', 'wpadcenter' ),
 					__( 'Sell Ad Spaces (Pro)', 'wpadcenter' ),
 					__( 'Use Rotating Ads (Pro)', 'wpadcenter' ),
-					__( 'Integrate AdSense Account (Pro)', 'wpadcenter' ),
 					__( 'Detect Ad Blocks(Pro)', 'wpadcenter' ),
 				),
 				'features_title'      => __( 'WP AdCenter Features', 'wpadcenter' ),
